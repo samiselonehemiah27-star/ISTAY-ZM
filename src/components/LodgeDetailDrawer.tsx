@@ -72,7 +72,7 @@ export function LodgeDetailDrawer({
       aria-modal="true"
       aria-label={lodge.name}
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-[#FAF9F6] shadow-2xl sm:rounded-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-[#FAF9F6] shadow-2xl sm:rounded-2xl dark:bg-slate-950">
         <div className="relative h-56 shrink-0 bg-slate-900 sm:h-72">
           <LodgeVisual lodge={lodge} className="h-full w-full" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
@@ -80,7 +80,7 @@ export function LodgeDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close property details"
-            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-slate-900 shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AA6C]"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-slate-900 shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AA6C] dark:bg-slate-900/90 dark:text-slate-100 dark:hover:bg-slate-900"
           >
             <X className="h-5 w-5" />
           </button>
@@ -95,10 +95,10 @@ export function LodgeDetailDrawer({
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E4DD] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E4DD] pb-5 dark:border-slate-800">
             <BubbleRating rating={lodge.rating} reviewCount={lodge.reviewCount} size="md" />
-            <div className="flex items-center gap-1.5 text-xs text-slate-600">
-              <MapPin className="h-4 w-4 text-[#007A4D]" />
+            <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+              <MapPin className="h-4 w-4 text-[#007A4D] dark:text-[#34D399]" />
               <span>{lodge.destination}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">
@@ -107,28 +107,28 @@ export function LodgeDetailDrawer({
             </div>
           </div>
 
-          <p className="text-[15px] leading-relaxed text-slate-700">{lodge.description}</p>
+          <p className="text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{lodge.description}</p>
 
-          <div className="grid grid-cols-1 gap-4 border-y border-[#E6E4DD] py-5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 border-y border-[#E6E4DD] py-5 sm:grid-cols-3 dark:border-slate-800">
             <div className="flex items-start gap-3">
-              <Wifi className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D]" />
+              <Wifi className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D] dark:text-[#34D399]" />
               <div>
-                <p className="text-xs font-semibold text-slate-900">Starlink Connectivity</p>
-                <p className="font-mono text-xs text-slate-600 tabular-nums">{lodge.starlinkMbps} Mbps average</p>
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">Starlink Connectivity</p>
+                <p className="font-mono text-xs text-slate-600 tabular-nums dark:text-slate-400">{lodge.starlinkMbps} Mbps average</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Sun className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D]" />
+              <Sun className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D] dark:text-[#34D399]" />
               <div>
-                <p className="text-xs font-semibold text-slate-900">Hybrid Solar Power</p>
-                <p className="text-xs text-slate-600">24/7 uninterrupted backup</p>
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">Hybrid Solar Power</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">24/7 uninterrupted backup</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D]" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D] dark:text-[#34D399]" />
               <div>
-                <p className="text-xs font-semibold text-slate-900">Check-in & Out</p>
-                <p className="font-mono text-xs text-slate-600 tabular-nums">
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">Check-in & Out</p>
+                <p className="font-mono text-xs text-slate-600 tabular-nums dark:text-slate-400">
                   {lodge.checkInTime} / {lodge.checkOutTime}
                 </p>
               </div>
@@ -137,10 +137,10 @@ export function LodgeDetailDrawer({
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Included Highlights</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Included Highlights</h3>
               <ul className="mt-3 space-y-2">
                 {lodge.highlights.map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-sm text-slate-700">
+                  <li key={item} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                     <Check className="h-4 w-4 shrink-0 text-[#00AA6C]" />
                     <span>{item}</span>
                   </li>
@@ -149,14 +149,14 @@ export function LodgeDetailDrawer({
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Available Transfer Logistics</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Available Transfer Logistics</h3>
               <ul className="mt-3 space-y-2">
                 {lodge.transferOptions.map((opt) => {
                   const meta = TRANSFER_OPTIONS_META[opt];
                   return (
-                    <li key={opt} className="flex items-center justify-between gap-3 text-sm text-slate-700">
+                    <li key={opt} className="flex items-center justify-between gap-3 text-sm text-slate-700 dark:text-slate-300">
                       <span>{meta.label}</span>
-                      <span className="font-mono text-xs text-slate-900 tabular-nums">
+                      <span className="font-mono text-xs text-slate-900 tabular-nums dark:text-slate-100">
                         {meta.costZmw === 0 ? 'Included' : formatMoney(meta.costZmw, currency)}
                       </span>
                     </li>
@@ -166,43 +166,43 @@ export function LodgeDetailDrawer({
             </div>
           </div>
 
-          <div className="border-t border-[#E6E4DD] pt-6">
+          <div className="border-t border-[#E6E4DD] pt-6 dark:border-slate-800">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="font-display text-xl font-semibold text-slate-900">
+              <h3 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-100">
                 Verified Traveler Reviews ({lodgeReviews.length})
               </h3>
               <button
                 type="button"
                 onClick={() => setShowReviewForm((prev) => !prev)}
-                className="min-h-[40px] whitespace-nowrap rounded-lg border border-[#E6E4DD] bg-white px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AA6C]"
+                className="min-h-[40px] whitespace-nowrap rounded-lg border border-[#E6E4DD] bg-white px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AA6C] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
               >
                 {showReviewForm ? 'Cancel' : 'Write a Review'}
               </button>
             </div>
 
             {showReviewForm ? (
-              <form onSubmit={handleSubmitReview} className="mt-4 space-y-3 rounded-xl border border-[#E6E4DD] bg-white p-4">
+              <form onSubmit={handleSubmitReview} className="mt-4 space-y-3 rounded-xl border border-[#E6E4DD] bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <input
                     required
                     value={authorName}
                     onChange={(e) => setAuthorName(e.target.value)}
                     placeholder="Your name"
-                    className="rounded-lg border border-[#E6E4DD] px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                    className="rounded-lg border border-[#E6E4DD] bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                   <input
                     required
                     value={originCity}
                     onChange={(e) => setOriginCity(e.target.value)}
                     placeholder="City (e.g. Lusaka, London)"
-                    className="rounded-lg border border-[#E6E4DD] px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                    className="rounded-lg border border-[#E6E4DD] bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <select
                     value={rating}
                     onChange={(e) => setRating(Number(e.target.value))}
-                    className="rounded-lg border border-[#E6E4DD] px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                    className="rounded-lg border border-[#E6E4DD] bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   >
                     <option value={5}>5.0 — Exceptional</option>
                     <option value={4.5}>4.5 — Excellent</option>
@@ -214,7 +214,7 @@ export function LodgeDetailDrawer({
                     onChange={(e) =>
                       setStayType(e.target.value as 'Couple' | 'Safari' | 'Business' | 'Family' | 'Solo')
                     }
-                    className="rounded-lg border border-[#E6E4DD] px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                    className="rounded-lg border border-[#E6E4DD] bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   >
                     <option value="Safari">Safari</option>
                     <option value="Couple">Couple</option>
@@ -228,7 +228,7 @@ export function LodgeDetailDrawer({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Headline for your stay"
-                  className="w-full rounded-lg border border-[#E6E4DD] px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
                 <textarea
                   required
@@ -236,9 +236,9 @@ export function LodgeDetailDrawer({
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                   placeholder="Share highlights about transfers, solar power, Starlink, or wildlife..."
-                  className="w-full rounded-lg border border-[#E6E4DD] px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
-                {reviewError ? <p className="text-xs font-medium text-red-700">{reviewError}</p> : null}
+                {reviewError ? <p className="text-xs font-medium text-red-700 dark:text-red-400">{reviewError}</p> : null}
                 <button
                   type="submit"
                   disabled={submitting}
@@ -251,10 +251,10 @@ export function LodgeDetailDrawer({
 
             <div className="mt-4 space-y-4">
               {lodgeReviews.map((review) => (
-                <div key={review.id} className="border-b border-[#E6E4DD] pb-4 last:border-b-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <div key={review.id} className="border-b border-[#E6E4DD] pb-4 last:border-b-0 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span>
-                      <strong className="font-semibold text-slate-900">{review.authorName}</strong>
+                      <strong className="font-semibold text-slate-900 dark:text-slate-100">{review.authorName}</strong>
                       <span className="mx-1.5" aria-hidden="true">·</span>
                       {review.originCity}
                       <span className="mx-1.5" aria-hidden="true">·</span>
@@ -264,24 +264,24 @@ export function LodgeDetailDrawer({
                       {review.rating.toFixed(1)} / 5 · {review.createdAt}
                     </span>
                   </div>
-                  <h4 className="mt-1.5 text-sm font-semibold text-slate-900">{review.title}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{review.body}</p>
+                  <h4 className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">{review.title}</h4>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{review.body}</p>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[#E6E4DD] bg-white px-6 py-4 pb-safe">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[#E6E4DD] bg-white px-6 py-4 pb-safe dark:border-slate-800 dark:bg-slate-900">
           <div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {lodge.parkFeePerGuestPerDayZmw > 0
                 ? `Plus ${formatMoney(lodge.parkFeePerGuestPerDayZmw, currency)}/guest/night DNPW permit (optional)`
                 : 'No national park fees apply'}
             </p>
-            <p className="font-mono text-xl font-semibold text-slate-900 tabular-nums">
+            <p className="font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100">
               {formatMoney(lodge.pricePerNightZmw, currency)}
-              <span className="ml-1 font-sans text-xs font-normal text-slate-500">/ night</span>
+              <span className="ml-1 font-sans text-xs font-normal text-slate-500 dark:text-slate-400">/ night</span>
             </p>
           </div>
           <button

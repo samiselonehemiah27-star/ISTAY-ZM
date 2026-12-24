@@ -1,4 +1,5 @@
 import type {
+  AdminOverviewResponse,
   AiSearchResponse,
   BookingRecord,
   CurrencyCode,
@@ -92,5 +93,126 @@ export function createReview(
   return requestJson('/api/reviews', {
     method: 'POST',
     body: JSON.stringify(payload)
+  });
+}
+
+export function fetchAdminStatus(): Promise<{
+  mode: 'env' | 'claimed' | 'bootstrap';
+  requiresTwoFactor: boolean;
+  configuredEmailHint: string | null;
+}> {
+  return requestJson('/api/admin/status');
+}
+
+export interface AdminAuthResult {
+  token?: string;
+  expiresAt?: string;
+  idleTimeoutMinutes?: number;
+  email?: string;
+  twoFactorEnabled?: boolean;
+  requiresTwoFactor?: boolean;
+}
+
+export function bootstrapAdmin(email: string, password: string): Promise<AdminAuthResult> {
+  return requestJson('/api/admin/bootstrap', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+}
+
+export function loginAdmin(
+  email: string,
+  password: string,
+  totpCode?: string
+): Promise<AdminAuthResult> {
+  return requestJson('/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, totpCode: totpCode || undefined })
+  });
+}
+
+export function logoutAdmin(token: string): Promise<{ signedOut: boolean }> {
+  return requestJson('/api/admin/logout', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export function revokeAllAdminSessions(token: string): Promise<{ revokedCount: number }> {
+  return requestJson('/api/admin/sessions/revoke-all', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export function fetchAdminOverview(token: string): Promise<AdminOverviewResponse> {
+  return requestJson('/api/admin/overview', {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export function updateAdminLodge(
+  token: string,
+  lodgeId: string,
+  payload: { roomsAvailable: number; pricePerNightZmw: number }
+): Promise<{ lodge: Lodge }> {
+  return requestJson(`/api/admin/lodges/${encodeURIComponent(lodgeId)}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload)
+  });
+}
+
+export function updateAdminBookingStatus(
+  token: string,
+  bookingId: string,
+  status: 'CONFIRMED' | 'CHECKED_IN' | 'CANCELLED'
+): Promise<{ booking: BookingRecord }> {
+  return requestJson(`/api/admin/bookings/${encodeURIComponent(bookingId)}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ status })
+  });
+}
+
+export function deleteAdminReview(
+  token: string,
+  reviewId: string
+): Promise<{ removedId: string }> {
+  return requestJson(`/api/admin/reviews/${encodeURIComponent(reviewId)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export function setupAdminTwoFactor(
+  token: string
+): Promise<{ secret: string; otpauthUrl: string }> {
+  return requestJson('/api/admin/2fa/setup', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export function verifyAdminTwoFactor(
+  token: string,
+  code: string
+): Promise<{ enabled: boolean; recoveryCodes: string[] }> {
+  return requestJson('/api/admin/2fa/verify', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ code })
+  });
+}
+
+export function disableAdminTwoFactor(
+  token: string,
+  password: string,
+  code: string
+): Promise<{ enabled: boolean }> {
+  return requestJson('/api/admin/2fa/disable', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ password, code })
   });
 }

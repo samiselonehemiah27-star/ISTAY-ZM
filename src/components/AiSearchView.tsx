@@ -76,13 +76,13 @@ export function AiSearchView({
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
       <div className="max-w-3xl">
-        <p className="text-xs font-medium text-[#007A4D]">
+        <p className="text-xs font-medium text-[#007A4D] dark:text-[#34D399]">
           AI Search · Prompt & PII Guardrails Active
         </p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-100">
           Find verified Zambian stays by describing your trip
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
+        <p className="mt-3 text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">
           NRC numbers, phone numbers, emails, and card digits are automatically scrubbed before any query leaves our server for AI matching.
         </p>
       </div>
@@ -102,7 +102,7 @@ export function AiSearchView({
             onChange={(e) => setQuery(e.target.value)}
             maxLength={280}
             placeholder="e.g. Riverside lodge near Livingstone under K15,000 with Starlink..."
-            className="min-h-[50px] w-full rounded-xl border border-[#0F172A]/20 bg-white pl-11 pr-4 text-sm text-slate-900 shadow-sm focus:border-[#00AA6C] focus:outline-none focus:ring-2 focus:ring-[#00AA6C]/20"
+            className="min-h-[50px] w-full rounded-xl border border-[#0F172A]/20 bg-white pl-11 pr-4 text-sm text-slate-900 shadow-sm focus:border-[#00AA6C] focus:outline-none focus:ring-2 focus:ring-[#00AA6C]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
           />
         </div>
         <button
@@ -124,7 +124,7 @@ export function AiSearchView({
               setQuery(prompt);
               void executeSearch(prompt);
             }}
-            className="min-h-[36px] rounded-lg border border-[#E6E4DD] bg-white px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-[#00AA6C] hover:text-[#007A4D]"
+            className="min-h-[36px] rounded-lg border border-[#E6E4DD] bg-white px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-[#00AA6C] hover:text-[#007A4D] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-[#00AA6C] dark:hover:text-[#34D399]"
           >
             {prompt}
           </button>
@@ -132,21 +132,21 @@ export function AiSearchView({
       </div>
 
       {error ? (
-        <div className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/60 dark:text-red-200">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700 dark:text-red-400" />
           <div>
             <p className="font-semibold">Search could not be completed</p>
-            <p className="mt-0.5 text-xs text-red-800">{error}</p>
+            <p className="mt-0.5 text-xs text-red-800 dark:text-red-300">{error}</p>
           </div>
         </div>
       ) : (
-        <div className="mt-6 border-y border-[#E6E4DD] py-4">
+        <div className="mt-6 border-y border-[#E6E4DD] py-4 dark:border-slate-800">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#007A4D]" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#007A4D] dark:text-[#34D399]" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-slate-900">{summary}</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{summary}</p>
               {signals.length > 0 || redactions > 0 ? (
-                <p className="mt-1.5 text-xs text-slate-600">
+                <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
                   {signals.join(' · ')}
                   {redactions > 0
                     ? `${signals.length > 0 ? ' · ' : ''}${redactions} sensitive field${redactions === 1 ? '' : 's'} automatically redacted before AI processing`
@@ -161,15 +161,15 @@ export function AiSearchView({
       {loading ? (
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((idx) => (
-            <div key={idx} className="h-96 animate-pulse rounded-2xl border border-[#E6E4DD] bg-white" />
+            <div key={idx} className="h-96 animate-pulse rounded-2xl border border-[#E6E4DD] bg-white dark:border-slate-800 dark:bg-slate-900" />
           ))}
         </div>
       ) : results.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[#E6E4DD] bg-white p-10 text-center">
-          <p className="font-display text-xl font-semibold text-slate-900">
+        <div className="mt-10 rounded-2xl border border-[#E6E4DD] bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+          <p className="font-display text-xl font-semibold text-slate-900 dark:text-slate-100">
             No verified properties matched every constraint
           </p>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             Try loosening your budget or choosing a different Zambian province.
           </p>
           <button
@@ -183,7 +183,7 @@ export function AiSearchView({
               setResults(allLodges);
               setSummary('Showing all verified Zambian hotels and lodges.');
             }}
-            className="mt-5 min-h-[44px] rounded-lg bg-[#0F172A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#007A4D]"
+            className="mt-5 min-h-[44px] rounded-lg bg-[#0F172A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#007A4D] dark:bg-[#00AA6C] dark:text-slate-950 dark:hover:bg-[#34D399]"
           >
             Show All Stays
           </button>

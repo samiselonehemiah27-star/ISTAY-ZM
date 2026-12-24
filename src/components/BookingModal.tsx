@@ -189,18 +189,18 @@ export function BookingModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={`Reserve ${lodge.name}`}
     >
-      <div className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-[#FAF9F6] shadow-2xl sm:rounded-2xl">
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#E6E4DD] bg-white px-6 py-4">
+      <div className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-[#FAF9F6] shadow-2xl sm:rounded-2xl dark:bg-slate-950">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#E6E4DD] bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#007A4D]">
+            <p className="text-xs font-medium text-[#007A4D] dark:text-[#34D399]">
               {confirmed ? 'Reservation Confirmed' : `Step ${step} of 3 · Systematic Checkout`}
             </p>
-            <h2 className="truncate font-display text-xl font-semibold text-slate-900">
+            <h2 className="truncate font-display text-xl font-semibold text-slate-900 dark:text-slate-100">
               {lodge.name}
             </h2>
           </div>
@@ -208,7 +208,7 @@ export function BookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close checkout"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E6E4DD] text-slate-700 hover:bg-slate-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E6E4DD] text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <X className="h-5 w-5" />
           </button>
@@ -217,46 +217,46 @@ export function BookingModal({
         <div className="flex-1 overflow-y-auto p-6">
           {confirmed ? (
             <div className="space-y-6">
-              <div className="flex items-start gap-3 rounded-xl bg-[#EAF6F0] p-4 text-[#007A4D]">
+              <div className="flex items-start gap-3 rounded-xl bg-[#EAF6F0] p-4 text-[#007A4D] dark:bg-emerald-950/60 dark:text-[#34D399]">
                 <Check className="mt-0.5 h-5 w-5 shrink-0" />
                 <div>
                   <p className="text-sm font-semibold">
                     Booking {confirmed.bookingReference} is confirmed
                   </p>
-                  <p className="mt-1 text-xs text-slate-700">
+                  <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
                     Your identity document was encrypted with AES-256-GCM and a single-use HMAC payment token was generated.
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-col items-center gap-4 rounded-2xl border border-[#E6E4DD] bg-white p-6 sm:flex-row sm:items-start">
+              <div className="flex flex-col items-center gap-4 rounded-2xl border border-[#E6E4DD] bg-white p-6 sm:flex-row sm:items-start dark:border-slate-800 dark:bg-slate-900">
                 <div className="shrink-0 rounded-xl border border-[#E6E4DD] bg-white p-3">
                   <QRCodeSVG value={confirmed.qrCheckInCode} size={132} level="M" />
                 </div>
-                <div className="min-w-0 flex-1 space-y-2 text-sm text-slate-700">
-                  <p className="font-mono text-xs font-medium text-[#007A4D]">{confirmed.qrCheckInCode}</p>
-                  <p className="font-semibold text-slate-900">{confirmed.guestDisplayName}</p>
-                  <p className="text-xs text-slate-600 tabular-nums">
+                <div className="min-w-0 flex-1 space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                  <p className="font-mono text-xs font-medium text-[#007A4D] dark:text-[#34D399]">{confirmed.qrCheckInCode}</p>
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">{confirmed.guestDisplayName}</p>
+                  <p className="text-xs text-slate-600 tabular-nums dark:text-slate-400">
                     {formatReadableDate(confirmed.checkIn)} → {formatReadableDate(confirmed.checkOut)} · {confirmed.nights} night{confirmed.nights === 1 ? '' : 's'} · {confirmed.guests} guest{confirmed.guests === 1 ? '' : 's'}
                   </p>
-                  <div className="grid grid-cols-1 gap-1 border-t border-[#E6E4DD] pt-3 text-xs">
+                  <div className="grid grid-cols-1 gap-1 border-t border-[#E6E4DD] pt-3 text-xs dark:border-slate-800">
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Masked ID</span>
-                      <span className="font-mono text-slate-900">{confirmed.maskedDocument}</span>
+                      <span className="text-slate-500 dark:text-slate-400">Masked ID</span>
+                      <span className="font-mono text-slate-900 dark:text-slate-100">{confirmed.maskedDocument}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Park Permits</span>
-                      <span className="text-slate-900">
+                      <span className="text-slate-500 dark:text-slate-400">Park Permits</span>
+                      <span className="text-slate-900 dark:text-slate-100">
                         {confirmed.includeParkPermits ? 'Pre-cleared (DNPW)' : 'Not required'}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Transfer</span>
-                      <span className="text-slate-900">{TRANSFER_OPTIONS_META[confirmed.transferOption].label}</span>
+                      <span className="text-slate-500 dark:text-slate-400">Transfer</span>
+                      <span className="text-slate-900 dark:text-slate-100">{TRANSFER_OPTIONS_META[confirmed.transferOption].label}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Total Settled</span>
-                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                      <span className="text-slate-500 dark:text-slate-400">Total Settled</span>
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                         {formatMoney(confirmed.totalZmw, confirmed.currency)}
                       </span>
                     </div>
@@ -268,7 +268,7 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] rounded-lg border border-[#E6E4DD] bg-white px-5 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                  className="min-h-[44px] rounded-lg border border-[#E6E4DD] bg-white px-5 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Continue Exploring
                 </button>
@@ -289,25 +289,25 @@ export function BookingModal({
               {step === 1 ? (
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+                    <label className="block space-y-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                       <span>Check-in date</span>
                       <input
                         type="date"
                         value={checkIn}
                         min={addDaysIso(1)}
                         onChange={(e) => setCheckIn(e.target.value)}
-                        className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                        className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                       />
                     </label>
-                    <div className="rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5">
-                      <p className="text-xs font-medium text-slate-500">Check-out date</p>
-                      <p className="mt-0.5 text-sm font-medium text-slate-900 tabular-nums">
+                    <div className="rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-900">
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Check-out date</p>
+                      <p className="mt-0.5 text-sm font-medium text-slate-900 tabular-nums dark:text-slate-100">
                         {formatReadableDate(checkOut)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="divide-y divide-[#E6E4DD] rounded-xl border border-[#E6E4DD] bg-white px-4">
+                  <div className="divide-y divide-[#E6E4DD] rounded-xl border border-[#E6E4DD] bg-white px-4 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
                     <Stepper label="Nights" value={nights} min={1} max={14} onChange={setNights} />
                     <Stepper label="Guests" value={guests} min={1} max={8} onChange={setGuests} />
                     <Stepper
@@ -320,12 +320,12 @@ export function BookingModal({
                   </div>
 
                   {lodge.parkFeePerGuestPerDayZmw > 0 ? (
-                    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[#CFE6D9] bg-[#EAF6F0] p-4">
+                    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[#CFE6D9] bg-[#EAF6F0] p-4 dark:border-emerald-900 dark:bg-emerald-950/50">
                       <div>
-                        <p className="text-sm font-semibold text-[#007A4D]">
+                        <p className="text-sm font-semibold text-[#007A4D] dark:text-[#34D399]">
                           Pre-clear DNPW National Park Permits
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-700 tabular-nums">
+                        <p className="mt-0.5 text-xs text-slate-700 tabular-nums dark:text-slate-300">
                           {formatMoney(lodge.parkFeePerGuestPerDayZmw, currency)} per guest per night, bundled digitally for gate entry
                         </p>
                       </div>
@@ -339,7 +339,7 @@ export function BookingModal({
                   ) : null}
 
                   <div className="space-y-2.5">
-                    <h3 className="text-sm font-semibold text-slate-900">Transfer Logistics</h3>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Transfer Logistics</h3>
                     <div className="space-y-2">
                       {lodge.transferOptions.map((opt) => {
                         const meta = TRANSFER_OPTIONS_META[opt];
@@ -351,22 +351,22 @@ export function BookingModal({
                             onClick={() => setTransferOption(opt)}
                             className={`flex w-full items-center justify-between gap-4 rounded-xl border p-4 text-left transition-colors ${
                               active
-                                ? 'border-[#00AA6C] bg-[#EAF6F0]'
-                                : 'border-[#E6E4DD] bg-white hover:bg-slate-50'
+                                ? 'border-[#00AA6C] bg-[#EAF6F0] dark:bg-emerald-950/50'
+                                : 'border-[#E6E4DD] bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800'
                             }`}
                           >
                             <div className="flex items-start gap-3">
                               <Plane
                                 className={`mt-0.5 h-4 w-4 shrink-0 ${
-                                  active ? 'text-[#007A4D]' : 'text-slate-500'
+                                  active ? 'text-[#007A4D] dark:text-[#34D399]' : 'text-slate-500 dark:text-slate-400'
                                 }`}
                               />
                               <div>
-                                <p className="text-sm font-semibold text-slate-900">{meta.label}</p>
-                                <p className="text-xs text-slate-600">{meta.detail}</p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{meta.label}</p>
+                                <p className="text-xs text-slate-600 dark:text-slate-400">{meta.detail}</p>
                               </div>
                             </div>
-                            <span className="shrink-0 font-mono text-xs font-semibold text-slate-900 tabular-nums">
+                            <span className="shrink-0 font-mono text-xs font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                               {meta.costZmw === 0 ? 'Included' : formatMoney(meta.costZmw, currency)}
                             </span>
                           </button>
@@ -379,23 +379,23 @@ export function BookingModal({
 
               {step === 2 ? (
                 <div className="space-y-4">
-                  <div className="flex items-start gap-3 rounded-xl bg-[#EAF6F0] p-4">
-                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D]" />
-                    <p className="text-xs leading-relaxed text-slate-700">
+                  <div className="flex items-start gap-3 rounded-xl bg-[#EAF6F0] p-4 dark:bg-emerald-950/50">
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D] dark:text-[#34D399]" />
+                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                       Zambian hospitality compliance requires a verified NRC or Passport. Numbers are encrypted via AES-256-GCM on submission and never exposed in logs or AI prompts.
                     </p>
                   </div>
 
-                  <div className="space-y-2 rounded-xl border border-[#E6E4DD] bg-white p-4">
+                  <div className="space-y-2 rounded-xl border border-[#E6E4DD] bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                        <KeyRound className="h-4 w-4 text-[#007A4D]" />
+                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <KeyRound className="h-4 w-4 text-[#007A4D] dark:text-[#34D399]" />
                         <span>Autofill from Encrypted ID Vault</span>
                       </div>
                       <button
                         type="button"
                         onClick={handleVaultAutofill}
-                        className="min-h-[40px] rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#007A4D]"
+                        className="min-h-[40px] rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#007A4D] dark:bg-[#00AA6C] dark:text-slate-950 dark:hover:bg-[#34D399]"
                       >
                         {vaultPinPrompt ? 'Unlock & Fill' : 'Use Vault'}
                       </button>
@@ -407,47 +407,47 @@ export function BookingModal({
                         value={vaultPin}
                         onChange={(e) => setVaultPin(e.target.value)}
                         placeholder="Enter your Vault PIN"
-                        className="mt-2 w-full rounded-lg border border-[#E6E4DD] px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                        className="mt-2 w-full rounded-lg border border-[#E6E4DD] bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                       />
                     ) : null}
-                    {vaultError ? <p className="text-xs text-red-700">{vaultError}</p> : null}
+                    {vaultError ? <p className="text-xs text-red-700 dark:text-red-400">{vaultError}</p> : null}
                   </div>
 
-                  <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+                  <label className="block space-y-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Full Legal Name</span>
                     <input
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Mwansa Banda"
-                      className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
                     />
                   </label>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+                    <label className="block space-y-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                       <span>Email for QR Pass</span>
                       <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="mwansa@example.zm"
-                        className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                        className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
                       />
                     </label>
-                    <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+                    <label className="block space-y-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                       <span>Zambian Mobile / WhatsApp</span>
                       <input
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+260971234567"
-                        className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                        className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
                       />
                     </label>
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className="text-xs font-medium text-slate-700">Document Type</span>
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Document Type</span>
                     <div className="grid grid-cols-2 gap-2">
                       {(['ZAMBIAN_NRC', 'PASSPORT'] as const).map((t) => (
                         <button
@@ -456,8 +456,8 @@ export function BookingModal({
                           onClick={() => setDocType(t)}
                           className={`min-h-[44px] rounded-lg border text-xs font-semibold transition-colors ${
                             docType === t
-                              ? 'border-[#00AA6C] bg-[#EAF6F0] text-[#007A4D]'
-                              : 'border-[#E6E4DD] bg-white text-slate-700'
+                              ? 'border-[#00AA6C] bg-[#EAF6F0] text-[#007A4D] dark:bg-emerald-950/50 dark:text-[#34D399]'
+                              : 'border-[#E6E4DD] bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                           }`}
                         >
                           {t === 'ZAMBIAN_NRC' ? 'Zambian NRC' : 'International Passport'}
@@ -466,7 +466,7 @@ export function BookingModal({
                     </div>
                   </div>
 
-                  <label className="block space-y-1.5 text-xs font-medium text-slate-700">
+                  <label className="block space-y-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <div className="flex items-center justify-between">
                       <span>
                         {docType === 'ZAMBIAN_NRC'
@@ -476,7 +476,7 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={() => setShowDoc((prev) => !prev)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
                       >
                         {showDoc ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         <span>{showDoc ? 'Mask' : 'Show'}</span>
@@ -487,7 +487,7 @@ export function BookingModal({
                       value={docNumber}
                       onChange={(e) => setDocNumber(e.target.value)}
                       placeholder={docType === 'ZAMBIAN_NRC' ? '245678/10/1' : 'ZM123456'}
-                      className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E6E4DD] bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-[#00AA6C] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
                     />
                   </label>
                 </div>
@@ -496,7 +496,7 @@ export function BookingModal({
               {step === 3 ? (
                 <div className="space-y-5">
                   <div className="space-y-2.5">
-                    <h3 className="text-sm font-semibold text-slate-900">Payment Settlement</h3>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Payment Settlement</h3>
                     {(['MTN_MOMO', 'AIRTEL_MONEY', 'ZAMTEL_MONEY', 'CARD_TOKEN'] as const).map(
                       (pm) => {
                         const meta = PAYMENT_METHODS_META[pm];
@@ -509,65 +509,65 @@ export function BookingModal({
                             onClick={() => setPaymentMethod(pm)}
                             className={`flex w-full items-center justify-between gap-4 rounded-xl border p-4 text-left transition-colors ${
                               active
-                                ? 'border-[#00AA6C] bg-[#EAF6F0]'
-                                : 'border-[#E6E4DD] bg-white hover:bg-slate-50'
+                                ? 'border-[#00AA6C] bg-[#EAF6F0] dark:bg-emerald-950/50'
+                                : 'border-[#E6E4DD] bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800'
                             }`}
                           >
                             <div className="flex items-start gap-3">
                               <Icon
                                 className={`mt-0.5 h-4 w-4 shrink-0 ${
-                                  active ? 'text-[#007A4D]' : 'text-slate-500'
+                                  active ? 'text-[#007A4D] dark:text-[#34D399]' : 'text-slate-500 dark:text-slate-400'
                                 }`}
                               />
                               <div>
-                                <p className="text-sm font-semibold text-slate-900">{meta.label}</p>
-                                <p className="text-xs text-slate-600">{meta.detail}</p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{meta.label}</p>
+                                <p className="text-xs text-slate-600 dark:text-slate-400">{meta.detail}</p>
                               </div>
                             </div>
-                            {active ? <Check className="h-4 w-4 shrink-0 text-[#007A4D]" /> : null}
+                            {active ? <Check className="h-4 w-4 shrink-0 text-[#007A4D] dark:text-[#34D399]" /> : null}
                           </button>
                         );
                       }
                     )}
                   </div>
 
-                  <div className="space-y-2 rounded-xl border border-[#E6E4DD] bg-white p-5 text-sm">
-                    <div className="flex justify-between gap-4 text-slate-600">
+                  <div className="space-y-2 rounded-xl border border-[#E6E4DD] bg-white p-5 text-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex justify-between gap-4 text-slate-600 dark:text-slate-400">
                       <span>
                         {rooms} suite{rooms === 1 ? '' : 's'} × {nights} night{nights === 1 ? '' : 's'}
                       </span>
-                      <span className="font-mono tabular-nums text-slate-900">
+                      <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
                         {formatMoney(pricing.roomZmw, currency)}
                       </span>
                     </div>
-                    <div className="flex justify-between gap-4 text-slate-600">
+                    <div className="flex justify-between gap-4 text-slate-600 dark:text-slate-400">
                       <span>DNPW National Park Permits</span>
-                      <span className="font-mono tabular-nums text-slate-900">
+                      <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
                         {formatMoney(pricing.parkZmw, currency)}
                       </span>
                     </div>
-                    <div className="flex justify-between gap-4 text-slate-600">
+                    <div className="flex justify-between gap-4 text-slate-600 dark:text-slate-400">
                       <span>Transfer Logistics</span>
-                      <span className="font-mono tabular-nums text-slate-900">
+                      <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
                         {formatMoney(pricing.transferZmw, currency)}
                       </span>
                     </div>
-                    <div className="flex justify-between gap-4 text-slate-600">
+                    <div className="flex justify-between gap-4 text-slate-600 dark:text-slate-400">
                       <span>Escrow & Protection Fee (4%)</span>
-                      <span className="font-mono tabular-nums text-slate-900">
+                      <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
                         {formatMoney(pricing.feeZmw, currency)}
                       </span>
                     </div>
-                    <div className="flex justify-between gap-4 border-t border-[#E6E4DD] pt-3 text-base font-semibold text-slate-900">
+                    <div className="flex justify-between gap-4 border-t border-[#E6E4DD] pt-3 text-base font-semibold text-slate-900 dark:border-slate-800 dark:text-slate-100">
                       <span>Total Due</span>
-                      <span className="font-mono tabular-nums text-[#007A4D]">
+                      <span className="font-mono tabular-nums text-[#007A4D] dark:text-[#34D399]">
                         {formatMoney(pricing.totalZmw, currency)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-2.5 text-xs text-slate-600">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D]" />
+                  <div className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#007A4D] dark:text-[#34D399]" />
                     <p>
                       No raw card numbers or mobile money PINs are stored. Submissions are idempotent to prevent duplicate charges on fluctuating mobile networks.
                     </p>
@@ -576,7 +576,7 @@ export function BookingModal({
               ) : null}
 
               {error ? (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
                   {error}
                 </div>
               ) : null}
@@ -585,10 +585,10 @@ export function BookingModal({
         </div>
 
         {!confirmed ? (
-          <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[#E6E4DD] bg-white px-6 py-4 pb-safe">
+          <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[#E6E4DD] bg-white px-6 py-4 pb-safe dark:border-slate-800 dark:bg-slate-900">
             <div>
-              <p className="text-xs text-slate-500">Estimated Total</p>
-              <p className="font-mono text-lg font-semibold text-slate-900 tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Estimated Total</p>
+              <p className="font-mono text-lg font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                 {formatMoney(pricing.totalZmw, currency)}
               </p>
             </div>
@@ -600,7 +600,7 @@ export function BookingModal({
                     setError(null);
                     setStep((prev) => (prev === 3 ? 2 : 1));
                   }}
-                  className="min-h-[44px] rounded-lg border border-[#E6E4DD] bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                  className="min-h-[44px] rounded-lg border border-[#E6E4DD] bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Back
                 </button>
@@ -609,7 +609,7 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="min-h-[44px] rounded-lg bg-[#0F172A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#007A4D]"
+                  className="min-h-[44px] rounded-lg bg-[#0F172A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#007A4D] dark:bg-[#00AA6C] dark:text-slate-950 dark:hover:bg-[#34D399]"
                 >
                   Continue
                 </button>
@@ -618,7 +618,7 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={handleStepTwoNext}
-                  className="min-h-[44px] rounded-lg bg-[#0F172A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#007A4D]"
+                  className="min-h-[44px] rounded-lg bg-[#0F172A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#007A4D] dark:bg-[#00AA6C] dark:text-slate-950 dark:hover:bg-[#34D399]"
                 >
                   Review Payment
                 </button>
@@ -656,18 +656,18 @@ function Stepper({
 }) {
   return (
     <div className="flex items-center justify-between py-3">
-      <span className="text-sm font-medium text-slate-900">{label}</span>
+      <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{label}</span>
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
           aria-label={`Decrease ${label}`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E4DD] text-base font-medium text-slate-900 hover:bg-slate-50 disabled:opacity-40"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E4DD] text-base font-medium text-slate-900 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
         >
           −
         </button>
-        <span className="w-6 text-center font-mono text-sm font-semibold text-slate-900 tabular-nums">
+        <span className="w-6 text-center font-mono text-sm font-semibold text-slate-900 tabular-nums dark:text-slate-100">
           {value}
         </span>
         <button
@@ -675,7 +675,7 @@ function Stepper({
           onClick={() => onChange(Math.min(max, value + 1))}
           disabled={value >= max}
           aria-label={`Increase ${label}`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E4DD] text-base font-medium text-slate-900 hover:bg-slate-50 disabled:opacity-40"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E4DD] text-base font-medium text-slate-900 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
         >
           +
         </button>

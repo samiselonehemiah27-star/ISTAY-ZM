@@ -6,7 +6,40 @@ export type TransferOption = 'NONE' | 'AIRPORT_4X4' | 'BOAT_TRANSFER' | 'CHARTER
 
 export type PaymentMethod = 'MTN_MOMO' | 'AIRTEL_MONEY' | 'ZAMTEL_MONEY' | 'CARD_TOKEN';
 
-export type AppView = 'explore' | 'search' | 'trips' | 'vault';
+export type AppView = 'explore' | 'search' | 'trips' | 'vault' | 'admin';
+
+export interface AdminAuditEntry {
+  id: string;
+  timestamp: string;
+  action: string;
+  actor: string;
+  ip: string;
+  outcome: 'SUCCESS' | 'BLOCKED' | 'FAILED' | 'UPDATED';
+  detail: string;
+}
+
+export interface AdminOverviewResponse {
+  session: {
+    email: string;
+    expiresAt: string;
+    activeSessions: number;
+    mode: 'env' | 'claimed' | 'bootstrap';
+    twoFactorEnabled: boolean;
+    remainingRecoveryCodes: number;
+  };
+  metrics: {
+    totalBookings: number;
+    confirmedBookings: number;
+    checkedInBookings: number;
+    totalRevenueZmw: number;
+    totalOpenSuites: number;
+    totalReviews: number;
+  };
+  lodges: Lodge[];
+  bookings: BookingRecord[];
+  reviews: ReviewItem[];
+  auditLog: AdminAuditEntry[];
+}
 
 export interface ReviewItem {
   id: string;

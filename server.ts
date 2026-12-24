@@ -24,6 +24,36 @@ import {
   reviewCreateSchema,
   verifyWebhookSignature
 } from './server/security.ts';
+import {
+  adminBookingStatusSchema,
+  adminBootstrapSchema,
+  adminLodgeUpdateSchema,
+  adminLoginSchema,
+  adminTwoFactorDisableSchema,
+  adminTwoFactorVerifySchema,
+  beginTwoFactorSetup,
+  checkLockout,
+  claimBootstrapAdmin,
+  clearFailedAttempts,
+  confirmTwoFactorSetup,
+  createAdminSession,
+  disableTwoFactor,
+  getActiveAdminEmail,
+  getActiveSessionCount,
+  getAdminMode,
+  getAuditLog,
+  getRemainingRecoveryCodes,
+  isTwoFactorEnabled,
+  recordAdminAudit,
+  registerFailedAttempt,
+  requireAdminAuth,
+  revokeAllAdminSessions,
+  revokeAdminSession,
+  verifyAdminPassword,
+  verifySecondFactor,
+  waitFailureDelay
+} from './server/adminAuth.ts';
+import type { AuthenticatedAdminRequest } from './server/adminAuth.ts';
 
 interface StoredBooking {
   id: string;
@@ -46,7 +76,7 @@ interface StoredBooking {
   currency: CurrencyCode;
   paymentMethod: string;
   paymentToken: string;
-  status: 'CONFIRMED';
+  status: 'CONFIRMED' | 'CHECKED_IN' | 'CANCELLED';
   qrCheckInCode: string;
   guestDisplayName: string;
   maskedPhone: string;
@@ -345,6 +375,355 @@ async function startServer() {
       return;
     }
     res.json({ received: true });
+  });
+
+  app.get('/api/admin/status', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      mode: getAdminMode(),
+      requiresTwoFactor: isTwoFactorEnabled(),
+      configuredEmailHint: getAdminMode() === 'env' ? getActiveAdminEmail() : null
+    });
+  });
+
+  app.post('/api/admin/bootstrap', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const ip = getClientIp(req);
+    if (!checkRateLimit(`admin-boot:${ip}`, 5, 60000)) {
+      res.status(429).json({
+        error: 'RATE_LIMITED',
+        message: 'Too many setup attempts. Please wait a minute.'
+      });
+      return;
+    }
+    if (getAdminMode() !== 'bootstrap') {
+      res.status(409).json({
+        error: 'ALREADY_CONFIGURED',
+        message: 'An administrator account is already active.'
+      });
+      return;
+    }
+
+    const parsed = adminBootstrapSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0]?.message ?? 'Invalid administrator credentials.';
+      res.status(400).json({ error: 'VALIDATION_FAILED', message: firstIssue });
+      return;
+    }
+
+    try {
+      const claimedEmail = await claimBootstrapAdmin(parsed.data.email, parsed.data.password, ip);
+      const session = createAdminSession(claimedEmail, ip, req.headers['user-agent'] ?? '');
+      res.status(201).json({
+        token: session.token,
+        expiresAt: session.expiresAt,
+        idleTimeoutMinutes: session.idleTimeoutMinutes,
+        email: claimedEmail,
+        twoFactorEnabled: isTwoFactorEnabled()
+      });
+    } catch (err) {
+      res.status(409).json({
+        error: 'BOOTSTRAP_LOCKED',
+        message: err instanceof Error ? err.message : 'Unable to claim admin account.'
+      });
+    }
+  });
+
+  app.post('/api/admin/login', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const ip = getClientIp(req);
+    const lockout = checkLockout(ip);
+    if (lockout.locked) {
+      res.setHeader('Retry-After', String(lockout.retryAfterSec));
+      recordAdminAudit('ADMIN_LOGIN', 'unknown', ip, 'BLOCKED', `Locked out (${lockout.retryAfterSec}s remaining)`);
+      res.status(429).json({
+        error: 'ACCOUNT_LOCKED',
+        retryAfterSec: lockout.retryAfterSec,
+        message: `Too many failed attempts. Sign-in locked for ${Math.ceil(lockout.retryAfterSec / 60)} minute(s).`
+      });
+      return;
+    }
+
+    const parsed = adminLoginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: 'INVALID_LOGIN_INPUT',
+        message: 'Enter a valid email address and password.'
+      });
+      return;
+    }
+
+    const { email, password, totpCode } = parsed.data;
+    const passwordOk = await verifyAdminPassword(email, password);
+    if (!passwordOk) {
+      await waitFailureDelay();
+      const attempt = registerFailedAttempt(ip);
+      recordAdminAudit(
+        'ADMIN_LOGIN',
+        email.toLowerCase(),
+        ip,
+        attempt.lockedOut ? 'BLOCKED' : 'FAILED',
+        attempt.lockedOut ? 'Exceeded 5 failed attempts; IP locked for 15 minutes' : `Invalid password (${attempt.attemptsLeft} left)`
+      );
+      if (attempt.lockedOut) {
+        res.setHeader('Retry-After', String(attempt.retryAfterSec));
+        res.status(429).json({
+          error: 'ACCOUNT_LOCKED',
+          retryAfterSec: attempt.retryAfterSec,
+          message: 'Too many failed attempts. Sign-in locked for 15 minutes.'
+        });
+        return;
+      }
+      res.status(401).json({
+        error: 'INVALID_CREDENTIALS',
+        attemptsLeft: attempt.attemptsLeft,
+        message: `Invalid email or password. ${attempt.attemptsLeft} attempt${attempt.attemptsLeft === 1 ? '' : 's'} remaining before lockout.`
+      });
+      return;
+    }
+
+    if (isTwoFactorEnabled()) {
+      if (!totpCode || totpCode.trim().length < 6) {
+        res.status(200).json({ requiresTwoFactor: true });
+        return;
+      }
+      const verified = verifySecondFactor(totpCode);
+      if (!verified.ok) {
+        await waitFailureDelay();
+        const attempt = registerFailedAttempt(ip);
+        recordAdminAudit(
+          'ADMIN_2FA',
+          email.toLowerCase(),
+          ip,
+          attempt.lockedOut ? 'BLOCKED' : 'FAILED',
+          'Invalid authenticator or recovery code'
+        );
+        res.status(attempt.lockedOut ? 429 : 401).json({
+          error: attempt.lockedOut ? 'ACCOUNT_LOCKED' : 'INVALID_2FA',
+          retryAfterSec: attempt.retryAfterSec,
+          attemptsLeft: attempt.attemptsLeft,
+          message: attempt.lockedOut
+            ? 'Too many failed verification codes. Sign-in locked for 15 minutes.'
+            : `Invalid verification code. ${attempt.attemptsLeft} attempt${attempt.attemptsLeft === 1 ? '' : 's'} remaining.`
+        });
+        return;
+      }
+      if (verified.usedRecoveryCode) {
+        recordAdminAudit(
+          'RECOVERY_CODE_USED',
+          email.toLowerCase(),
+          ip,
+          'SUCCESS',
+          `Signed in with single-use recovery code (${getRemainingRecoveryCodes()} remaining)`
+        );
+      }
+    }
+
+    clearFailedAttempts(ip);
+    const session = createAdminSession(email.toLowerCase(), ip, req.headers['user-agent'] ?? '');
+    recordAdminAudit('ADMIN_LOGIN', email.toLowerCase(), ip, 'SUCCESS', 'Authenticated admin session started');
+    res.json({
+      token: session.token,
+      expiresAt: session.expiresAt,
+      idleTimeoutMinutes: session.idleTimeoutMinutes,
+      email: email.toLowerCase(),
+      twoFactorEnabled: isTwoFactorEnabled()
+    });
+  });
+
+  app.post('/api/admin/logout', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.rawAdminToken) {
+      revokeAdminSession(req.rawAdminToken);
+    }
+    recordAdminAudit(
+      'ADMIN_LOGOUT',
+      req.adminSession?.email ?? 'admin',
+      getClientIp(req),
+      'SUCCESS',
+      'Admin session revoked'
+    );
+    res.json({ signedOut: true });
+  });
+
+  app.post('/api/admin/sessions/revoke-all', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const count = revokeAllAdminSessions();
+    recordAdminAudit(
+      'SESSIONS_REVOKED',
+      req.adminSession?.email ?? 'admin',
+      getClientIp(req),
+      'UPDATED',
+      `Revoked ${count} active admin session(s)`
+    );
+    res.json({ revokedCount: count });
+  });
+
+  app.get('/api/admin/overview', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const bookingList = Array.from(bookingStore.values())
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map(sanitizeBooking);
+    const totalRevenueZmw = bookingList
+      .filter((b) => b.status !== 'CANCELLED')
+      .reduce((sum, b) => sum + b.totalZmw, 0);
+    const totalOpenSuites = lodges.reduce((sum, l) => sum + l.roomsAvailable, 0);
+
+    res.json({
+      session: {
+        email: req.adminSession?.email ?? 'admin',
+        expiresAt: new Date(req.adminSession?.expiresAt ?? Date.now()).toISOString(),
+        activeSessions: getActiveSessionCount(),
+        mode: getAdminMode(),
+        twoFactorEnabled: isTwoFactorEnabled(),
+        remainingRecoveryCodes: getRemainingRecoveryCodes()
+      },
+      metrics: {
+        totalBookings: bookingList.length,
+        confirmedBookings: bookingList.filter((b) => b.status === 'CONFIRMED').length,
+        checkedInBookings: bookingList.filter((b) => b.status === 'CHECKED_IN').length,
+        totalRevenueZmw,
+        totalOpenSuites,
+        totalReviews: reviews.length
+      },
+      lodges,
+      bookings: bookingList,
+      reviews,
+      auditLog: getAuditLog()
+    });
+  });
+
+  app.patch('/api/admin/lodges/:id', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const parsed = adminLodgeUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_FAILED', message: 'Provide valid suite count (0-100) and nightly ZMW rate (500-250,000).' });
+      return;
+    }
+    const lodge = lodges.find((item) => item.id === req.params.id);
+    if (!lodge) {
+      res.status(404).json({ error: 'LODGE_NOT_FOUND', message: 'Property not found.' });
+      return;
+    }
+    lodge.roomsAvailable = parsed.data.roomsAvailable;
+    lodge.pricePerNightZmw = parsed.data.pricePerNightZmw;
+    recordAdminAudit(
+      'INVENTORY_UPDATED',
+      req.adminSession?.email ?? 'admin',
+      getClientIp(req),
+      'UPDATED',
+      `${lodge.name}: ${lodge.roomsAvailable} suites, K${lodge.pricePerNightZmw.toLocaleString('en-US')}/night`
+    );
+    res.json({ lodge });
+  });
+
+  app.patch('/api/admin/bookings/:id', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const parsed = adminBookingStatusSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_FAILED', message: 'Invalid booking status.' });
+      return;
+    }
+    const record = bookingStore.get(req.params.id);
+    if (!record) {
+      res.status(404).json({ error: 'BOOKING_NOT_FOUND', message: 'Booking not found.' });
+      return;
+    }
+    const previous = record.status;
+    record.status = parsed.data.status;
+    recordAdminAudit(
+      'BOOKING_STATUS_CHANGED',
+      req.adminSession?.email ?? 'admin',
+      getClientIp(req),
+      'UPDATED',
+      `${record.bookingReference}: ${previous} -> ${record.status}`
+    );
+    res.json({ booking: sanitizeBooking(record) });
+  });
+
+  app.delete('/api/admin/reviews/:id', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const idx = reviews.findIndex((item) => item.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'REVIEW_NOT_FOUND', message: 'Review not found.' });
+      return;
+    }
+    const [removed] = reviews.splice(idx, 1);
+    const lodge = lodges.find((item) => item.id === removed.lodgeId);
+    if (lodge && lodge.reviewCount > 1) {
+      const nextCount = lodge.reviewCount - 1;
+      lodge.rating = Math.max(1, Math.min(5, Math.round(((lodge.rating * lodge.reviewCount - removed.rating) / nextCount) * 100) / 100));
+      lodge.reviewCount = nextCount;
+    }
+    recordAdminAudit(
+      'REVIEW_MODERATED',
+      req.adminSession?.email ?? 'admin',
+      getClientIp(req),
+      'UPDATED',
+      `Removed review "${removed.title}"`
+    );
+    res.json({ removedId: removed.id });
+  });
+
+  app.post('/api/admin/2fa/setup', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const setup = beginTwoFactorSetup(req.adminSession?.email ?? 'admin@istayzm.zm');
+    recordAdminAudit(
+      '2FA_SETUP_STARTED',
+      req.adminSession?.email ?? 'admin',
+      getClientIp(req),
+      'UPDATED',
+      'Generated new TOTP authenticator enrollment secret'
+    );
+    res.json(setup);
+  });
+
+  app.post('/api/admin/2fa/verify', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const parsed = adminTwoFactorVerifySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'INVALID_CODE', message: 'Enter a valid 6-digit authenticator code.' });
+      return;
+    }
+    try {
+      const result = confirmTwoFactorSetup(parsed.data.code);
+      recordAdminAudit(
+        '2FA_ENABLED',
+        req.adminSession?.email ?? 'admin',
+        getClientIp(req),
+        'SUCCESS',
+        'Two-factor authentication activated with 6 single-use recovery codes'
+      );
+      res.json({
+        enabled: true,
+        recoveryCodes: result.recoveryCodes
+      });
+    } catch (err) {
+      res.status(400).json({
+        error: 'INVALID_CODE',
+        message: err instanceof Error ? err.message : 'Unable to verify authenticator code.'
+      });
+    }
+  });
+
+  app.post('/api/admin/2fa/disable', requireAdminAuth, async (req: AuthenticatedAdminRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const parsed = adminTwoFactorDisableSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_FAILED', message: 'Provide your password and current 6-digit code.' });
+      return;
+    }
+    const email = req.adminSession?.email ?? '';
+    const passwordOk = await verifyAdminPassword(email, parsed.data.password);
+    const secondOk = verifySecondFactor(parsed.data.code);
+    if (!passwordOk || !secondOk.ok) {
+      recordAdminAudit('2FA_DISABLE_DENIED', email, getClientIp(req), 'FAILED', 'Invalid re-authentication');
+      res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Password or authenticator code is incorrect.' });
+      return;
+    }
+    disableTwoFactor();
+    recordAdminAudit('2FA_DISABLED', email, getClientIp(req), 'UPDATED', 'Two-factor authentication disabled');
+    res.json({ enabled: false });
   });
 
   if (process.env.NODE_ENV !== 'production') {
